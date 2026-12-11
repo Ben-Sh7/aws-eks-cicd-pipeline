@@ -46,9 +46,9 @@ aws secretsmanager create-secret --name task-manager/github-token --secret-strin
 
 Three entries rather than one because three different readers need them, and none of them should be able to read the others': Terraform reads the configuration, and the External Secrets operator reads the credentials and hands Jenkins the token it pushes with.
 
-Add `"ALERT_EMAIL": "you@example.com"` to the first entry to receive the alerts and the security findings. Without it they are raised and delivered nowhere.
+Add `"ALERT_EMAIL": "you@example.com"` to the first entry to receive the alerts. Without it they are raised and delivered nowhere.
 
-**b. The bootstrap stack.** Terraform's state is the only record of what exists in the account, and it holds generated passwords, so it does not belong on a laptop. This creates an S3 bucket for it with versioning, KMS encryption, no public access and TLS enforced - and switches GuardDuty on for the account:
+**b. The bootstrap stack.** Terraform's state is the only record of what exists in the account, and it holds generated passwords, so it does not belong on a laptop. This creates an S3 bucket for it with versioning, KMS encryption, no public access and TLS enforced:
 
 ```bash
 cd terraform/bootstrap
@@ -58,7 +58,7 @@ cd ../..
 
 *(S3 bucket names are globally unique. If that one is taken, change `state_bucket_name` in `terraform/bootstrap/main.tf` and `bucket` in `terraform/backend.tf` to match.)*
 
-GuardDuty lives here rather than in the stack so that it keeps watching the account while the stack is destroyed. It is free for 30 days, then a few dollars a month for an account this size. Storage costs $0.40 per secret per month, plus $1/month for the state bucket's KMS key.
+GuardDuty (removed temporarily - the free trial period ended) is not part of the project for now. Storage costs $0.40 per secret per month, plus $1/month for the state bucket's KMS key.
 
 ### Every time
 
@@ -253,7 +253,7 @@ Running the whole stack on your own machine is a convenience, not part of the de
 | **Secrets** | External Secrets Operator + IRSA |
 | **Ingress** | AWS Load Balancer Controller → ALB · WAF |
 | **Monitoring** | Prometheus · Grafana · Alertmanager · Loki |
-| **Security** | GuardDuty · EKS audit log · trivy-operator |
+| **Security** | GuardDuty (removed temporarily - the free trial period ended) · EKS audit log · trivy-operator |
 
 ## Database
 
